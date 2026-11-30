@@ -1,0 +1,21 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>لوحة الأرقام</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#f4f1ea;margin:0;color:#10263b}main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:20px}.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}input,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #bbb;width:100%;box-sizing:border-box;margin:6px 0}button{background:#10263b;color:#e8c26a;border:0;font-weight:700}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.n{font-size:30px;font-weight:800}.l{font-size:13px;color:#555}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #eee;padding:6px;text-align:right}#err{color:#b00020}a{color:#0b3d5c}</style></head><body><main>
+<h1>لوحة أرقام سوهاج أدز</h1>
+<div id="login" class="card"><input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password"><button id="go">دخول</button><div id="err"></div><p><a href="#" id="setup">أول مرة؟ تعيين كلمة السر</a></p></div>
+<div id="data" style="display:none"></div>
+<script>
+const SB="https://jnynridqxgsmzdtjzerd.supabase.co",KEY="sb_publishable_rZICNP4Kv-oUcJg-Pk2lhw_44iRAaIf";
+const $=i=>document.getElementById(i);
+async function rpc(fn,args){const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(t){try{return new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}catch(_){return t}}
+function show(d){$("login").style.display="none";const x=$("data");x.style.display="block";
+x.innerHTML='<div class="g"><div class="card"><div class="n">'+d.total+'</div><div class="l">كل الزيارات</div></div><div class="card"><div class="n">'+d.unique+'</div><div class="l">زوار مختلفين</div></div><div class="card"><div class="n">'+d.today+'</div><div class="l">زيارات اليوم ('+d.today_unique+' زائر)</div></div><div class="card"><div class="n">'+d.messenger_clicks+'</div><div class="l">ضغطات ماسنجر</div></div><div class="card"><div class="n">'+d.requests+'</div><div class="l">طلبات وصلت</div></div><div class="card"><div class="n">'+d.offers+'</div><div class="l">عروض وصلت</div></div></div>'+
+'<div class="card"><b>آخر الطلبات</b><table>'+(d.latest_requests.length?d.latest_requests.map(r=>'<tr><td>'+esc(fmt(r.created_at))+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.area)+'</td><td>'+esc(r.budget)+'</td><td>'+esc(r.details)+'</td><td>'+esc(r.contact_name)+'</td></tr>').join(''):'<tr><td>لسه مفيش طلبات</td></tr>')+'</table></div>'+
+'<div class="card"><b>آخر الزيارات</b><table>'+d.latest_visits.map(v=>'<tr><td>'+esc(fmt(v.created_at))+'</td><td>'+esc(String(v.visitor_id).slice(0,6))+'</td><td>'+esc((v.referrer||"مباشر").slice(0,40))+'</td></tr>').join('')+'</table></div><button id="out">خروج</button>';
+$("out").onclick=()=>{sessionStorage.removeItem("ap");location.reload()}}
+async function load(p){$("err").textContent="";try{const d=await rpc("admin_stats",{p});sessionStorage.setItem("ap",p);show(d)}catch(_){sessionStorage.removeItem("ap");$("err").textContent="كلمة السر غلط أو الخدمة مش متاحة دلوقتي. جرب بعد شوية."}}
+$("go").onclick=()=>load($("pw").value);$("pw").onkeydown=e=>{if(e.key==="Enter")load($("pw").value)};
+$("setup").onclick=async e=>{e.preventDefault();const p=$("pw").value;if(p.length<8){$("err").textContent="اكتب كلمة السر الجديدة (8 حروف على الأقل) في الخانة ثم اضغط الرابط تاني";return}try{const ok=await rpc("set_admin_password",{p});$("err").textContent=ok?"تم تعيين كلمة السر. اضغط دخول.":"كلمة السر معيّنة بالفعل."}catch(_){$("err").textContent="تعذر الاتصال. جرب بعد شوية."}};
+const sp=sessionStorage.getItem("ap");if(sp)load(sp);
+</script></main></body></html>
